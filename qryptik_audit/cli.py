@@ -125,7 +125,7 @@ print("CTO / CISO POST-QUANTUM RISK BRIEF (NIST FIPS 203/204 & CNSA 2.0)")
 print("=" * 68)
 print(f"Critical Quantum-Vulnerable Primitives Found: {report['summary']['critical_vulnerabilities']}")
 print(f"Readiness Grade: {report['summary']['pqc_readiness_grade']} | Max Risk Score: {report['summary']['max_risk_score']}/100")
-print("Action: Export signed CycloneDX CBOM Engineering Pack ($249 / Rs 19,999) or enable")
+print("Action: Export signed CycloneDX CBOM Engineering Pack ($249/mo) or enable")
 print("continuous AI-regression PR blocking ($49/mo) at https://qryptik.dev")
 if name == "main":
 main()
