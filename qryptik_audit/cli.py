@@ -110,22 +110,23 @@ def main():
     if args.inspect_payload:
         print(json.dumps({"repo_fingerprint": repo_fp, "findings": findings}, indent=2))
         return
-if args.offline or not os.environ.get("QRYPTIK_TOKEN"):
+        if args.offline or not os.environ.get("QRYPTIK_TOKEN"):
 print(f"\n[QRYPTIK OFFLINE SCAN] Repo Fingerprint: {repo_fp[:16]}... | Findings: {len(findings)}")
 for f in findings:
-print(f" - {f['file']}:{f['line']} [{f['detected_algo'] if 'detected_algo' in f else f['algo']}] (context={f['context']})")
+print(f"  - {f['file']}:{f['line']} [{f['algo']}] (context={f['context']})")
 if not args.offline:
 print("\nTip: Set QRYPTIK_TOKEN to run PQC-encrypted cloud evaluation & generate --fix canary patches.")
 return
 report = encrypt_and_send(findings, repo_fp, os.environ["QRYPTIK_TOKEN"], args.fix, args.ttl, "production", args.level)
 print(json.dumps(report, indent=2))
 if args.executive_summary or args.fix:
-print("\n" + "="*68)
+print("\n" + "=" * 68)
 print("CTO / CISO POST-QUANTUM RISK BRIEF (NIST FIPS 203/204 & CNSA 2.0)")
-print("="*68)
+print("=" * 68)
 print(f"Critical Quantum-Vulnerable Primitives Found: {report['summary']['critical_vulnerabilities']}")
 print(f"Readiness Grade: {report['summary']['pqc_readiness_grade']} | Max Risk Score: {report['summary']['max_risk_score']}/100")
-print("Action: Export signed CycloneDX CBOM Engineering Pack ($249 /mo) or enable")
-print("continuous AI-regression PR blocking ($49/mo) at pages.dev")
+print("Action: Export signed CycloneDX CBOM Engineering Pack ($249 / Rs 19,999) or enable")
+print("continuous AI-regression PR blocking ($49/mo) at https://qryptik.dev")
 if name == "main":
 main()
+
