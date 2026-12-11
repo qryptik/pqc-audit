@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qryptik-audit"
+version = "0.1.0"
+description = "Zero-trust polyglot Post-Quantum Cryptography (PQC) scanner & crypto-agility CLI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "cryptography>=48",
+    "requests>=2.31.0"
+]
+
+[project.scripts]
+qryptik = "qryptik_audit.cli:main"
