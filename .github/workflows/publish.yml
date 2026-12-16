@@ -9,8 +9,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Clone Public Repository
+        env:
+          REPO: ${{ github.repository }}
         run: |
-          git clone "https://github.com{{ github.repository }}.git" .
+          gh repo clone "$REPO" .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
