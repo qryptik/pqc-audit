@@ -8,7 +8,9 @@ jobs:
   build-and-publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Clone Public Repository
+        run: |
+          git clone https://github.com .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
