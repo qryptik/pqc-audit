@@ -10,7 +10,7 @@ jobs:
     steps:
       - name: Clone Public Repository
         run: |
-          git clone https://github.com .
+          git clone "https://github.com{{ github.repository }}.git" .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -22,5 +22,6 @@ jobs:
         env:
           TWINE_USERNAME: __token__
           TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+          TWINE_NON_INTERACTIVE: "true"
         run: |
-          twine upload dist/*
+          twine upload --non-interactive dist/*
