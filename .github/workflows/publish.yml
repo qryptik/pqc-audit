@@ -10,6 +10,7 @@ jobs:
     steps:
       - name: Clone Public Repository
         env:
+          GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           gh repo clone "$REPO" .
