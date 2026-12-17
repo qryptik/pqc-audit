@@ -6,11 +6,8 @@ from cryptography.hazmat.primitives.asymmetric import x25519, mlkem, mldsa
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-API_BASE = os.environ.get("QRYPTIK_API_URL", "https://modal.run")
-
-X25519_PUB_B64 = "O01yQoZApf1Z3fNSpOa8pHbS9IBWYunz4ybCYjHhXUQ="
-MLKEM_PUB_B64 = "ioFY6zebWocmvVNxzFGOVHEmUvCRxzSrttlKrbRQRZKtHzyFHegdjGyBGUyQo3a0DYc9LjZfqZer8si34tcgt/Wa5xsbRMxD/rWRBhOw1uGnxDPGCTtW2Xs6xSl7ahtmsWyiXSOwC4jHB8UOjXZ6BhIfnQuC5EgmrfeXzGhjkTy4zSgbudPG+HWndWAXy+sLBVwjNulRTkBy75qiEDZnR0BoHaIh+URsv7qXybapG+CDIdh6pfE0HhuXmThFRSs76WNOersJY2XJQ3EEJPvLdwYF7ZRpqNBZx+B9flHN2xmaHuAkp6OzY5sA6AeJJDOv6op7mQK345a7U+BCCigvdCKMicoDyOGrBQUX5plB7kWkrBPPysbCtyN/15QZfKuyGumQTnceIoVeU4moveon7ERZo9ZEvEtR5pO+42p20aJY+TKh7OZ+jBRsuLIxe/pu9sRzEjiBW1YkN5OVg2Bd48SWShSKrbi8hAPJGuNGC8aqmRFWmfgsrJSLWBI7e3mBHBxcs4EhgBCgPECOpWCLVchiJtCFupiBtPN82OtIWcx6MqxxePnG4fikvpsqgOMttxgUqIoyqtvFITN9qMJ8PGKjxbkyBTw1SYmrZeFqdcAgqDIPZfsGtdIpMwkv9GoGHSwtYRTGdVJ0NhGft6CYMUnEOBu5dOiHwfOPbRJQQ9KbTccA2Nu91jaoAHAgqKlPfpKrZ+enI7wAP/U/3MFPMPR6PQY3wWkcW7GZmWEOzAR3sgm4S4ydEjkYzdd5jsK0JjrCldtzkrMC/BAyfLtz8NlAKqu603o22AaAGllnT8MEYRkCZncVA1AnP8WGEkUr2wYNH1U8OYKZwPMtzdQkqwBXzWq9OyUGNDzA2JulhMFC55u2WpUWe2BIeMVSmgW14CjLhSrA3aYmvfyYTOROWiLCXiOpQ+AW7WigD7mRHQVtW5B1WtWPUfGRzvCg3pFlQMaYA+O6Kchuu/mm9qJUHhfLsTfKA1OvluLMzRAu9RhUSMZCLUJ2GqKCg5MrHueZNLbOwGi7NmC2Exx1onhmwHQ1GSYY8VxsXJEfI1Sm9DhDI+lyISBnnrQdnsM+8MDDrMZjw5JlXymapIiFXhYCClMV3+tqPydqG+x/gnZZBOukiuSSFnKFlQQEvRFo5YiA6REM6dSvjyNY1uUt4YtCidgWpacAm7RMFpoDDcUGH+qC4Box0chljSZ931EIJ5SO5eIVSAhLVjuUJcsfp4wzsSGizzqJs+i7/hSWsLkXW1m7MCIcoqXD+bkRPPJuV9gpDQJHZbW9a5QX0rwanNXHLeELDDQTZieuDOyuWHsf5sGE+9GFtzQsLBAG+0pOpVUIPUPD6Sl5HuHBBceTgDdr4PM+dEpLEgBJTWqc/VGJvrpxWLi1LLBjL7tbOGkDOihla0qtN0yPpyjHkXXFXEEEh1Kw12i9rLE7/0oE37Uxuud8yIFCDGIDYsZYBEOlTsQe/VaGqXSzDWx18rIkbxBFk+EIu7cLM8gv8jm4STRgYOVtWnSYl7JVvdkjRAJpbPWwMfAjZNn8MrcoXN0m76wm0LUJpU4MhUm4jsj/5OXLuzQ="
-MLDSA_PUB_B64 = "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"
+CFG = json.loads((Path(__file__).parent / "keys.json").read_text(encoding="utf-8"))
+API_BASE = os.environ.get("QRYPTIK_API_URL", CFG["api_base"])
 
 IGNORE_DIRS = {".git", "node_modules", "venv", ".venv", "__pycache__", "test", "tests", "__mocks__", "examples", "vendor", "dist", "build"}
 SCAN_EXTS = {".py", ".go", ".rs", ".js", ".ts", ".java", ".c", ".cpp", ".h", ".conf", ".yaml", ".yml", ".pem"}
@@ -54,10 +51,10 @@ def scan_directory(root: Path):
 
 def encrypt_and_send(findings, repo_fp, token_json, fix, ttl, env, level):
     cli_x_sec = x25519.X25519PrivateKey.generate()
-    srv_x_pub = x25519.X25519PublicKey.from_public_bytes(base64.b64decode(X25519_PUB_B64))
+    srv_x_pub = x25519.X25519PublicKey.from_public_bytes(base64.b64decode(CFG["x25519_pub"]))
     c_secret = cli_x_sec.exchange(srv_x_pub)
 
-    srv_k_pub = mlkem.MLKEM768PublicKey.from_public_bytes(base64.b64decode(MLKEM_PUB_B64))
+    srv_k_pub = mlkem.MLKEM768PublicKey.from_public_bytes(base64.b64decode(CFG["mlkem_pub"]))
     mlkem_ct, pq_secret = srv_k_pub.encapsulate()
 
     aes_key = HKDF(hashes.SHA256(), 32, None, b"pqc-v2").derive(c_secret + pq_secret)
@@ -85,11 +82,12 @@ def encrypt_and_send(findings, repo_fp, token_json, fix, ttl, env, level):
     data = resp.json()
     report = data["report"]
     sig = base64.b64decode(data["mldsa_65_sig"])
-    d_pub = mldsa.MLDSA65PublicKey.from_public_bytes(base64.b64decode(MLDSA_PUB_B64))
+    d_pub = mldsa.MLDSA65PublicKey.from_public_bytes(base64.b64decode(CFG["mldsa_pub"]))
     d_pub.verify(sig, json.dumps(report, sort_keys=True).encode("utf-8"))
     print("\n[VERIFIED] Server response signature authentic (NIST FIPS 204 ML-DSA-65).")
     return report
-    def main():
+
+def main():
     parser = argparse.ArgumentParser(prog="qryptik", description="Qryptik Polyglot Post-Quantum Security Scanner")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sc = sub.add_parser("scan", help="Scan a repository for quantum-vulnerable primitives")
@@ -132,4 +130,5 @@ def encrypt_and_send(findings, repo_fp, token_json, fix, ttl, env, level):
 
 if __name__ == "__main__":
     main()
+
 
