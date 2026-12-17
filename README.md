@@ -7,7 +7,7 @@ Audit Python, Go, Rust, TypeScript/JavaScript, Java, C/C++, and Nginx/Envoy TLS 
 ## Quick Start
 
 ```bash
-pip install qryptik-audit
+pip install qryptik-pqc-audit
 
 # 1. Run 100% offline (zero network calls)
 qryptik scan . --offline
