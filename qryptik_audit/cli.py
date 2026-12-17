@@ -89,8 +89,7 @@ def encrypt_and_send(findings, repo_fp, token_json, fix, ttl, env, level):
     d_pub.verify(sig, json.dumps(report, sort_keys=True).encode("utf-8"))
     print("\n[VERIFIED] Server response signature authentic (NIST FIPS 204 ML-DSA-65).")
     return report
-
-def main():
+    def main():
     parser = argparse.ArgumentParser(prog="qryptik", description="Qryptik Polyglot Post-Quantum Security Scanner")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sc = sub.add_parser("scan", help="Scan a repository for quantum-vulnerable primitives")
@@ -110,7 +109,8 @@ def main():
     if args.inspect_payload:
         print(json.dumps({"repo_fingerprint": repo_fp, "findings": findings}, indent=2))
         return
-            if args.offline or not os.environ.get("QRYPTIK_TOKEN"):
+
+    if args.offline or not os.environ.get("QRYPTIK_TOKEN"):
         print(f"\n[QRYPTIK OFFLINE SCAN] Repo Fingerprint: {repo_fp[:16]}... | Findings: {len(findings)}")
         for f in findings:
             print(f"  - {f['file']}:{f['line']} [{f['algo']}] (context={f['context']})")
@@ -124,7 +124,7 @@ def main():
     if args.executive_summary or args.fix:
         print("\n" + "=" * 68)
         print("CTO / CISO POST-QUANTUM RISK BRIEF (NIST FIPS 203/204 & CNSA 2.0)")
-        print("="*68)
+        print("=" * 68)
         print(f"Critical Quantum-Vulnerable Primitives Found: {report['summary']['critical_vulnerabilities']}")
         print(f"Readiness Grade: {report['summary']['pqc_readiness_grade']} | Max Risk Score: {report['summary']['max_risk_score']}/100")
         print("Action: Export signed CycloneDX CBOM Engineering Pack ($249 / Rs 19,999) or enable")
@@ -132,3 +132,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
