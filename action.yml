@@ -21,4 +21,7 @@ runs:
     - shell: bash
       run: |
         pip install qryptik-audit
-        qryptik scan "${{ inputs.path }}" --offline --level "${{ inputs.level }}"
+        run: |
+  pip install qryptik-pqc-audit
+  qryptik scan "${{ inputs.path }}" --offline --level "${{ inputs.level }}"
+
