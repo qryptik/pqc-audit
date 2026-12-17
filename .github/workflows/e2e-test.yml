@@ -1,0 +1,31 @@
+name: End-to-End Product Verification Test
+on:
+  workflow_dispatch:
+
+jobs:
+  verify-full-stack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone Public CLI Repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh repo clone "$REPO" .
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 1. Test CLI Install & Offline/Zero-Leak Scan
+        run: |
+          pip install -e .
+          mkdir -p sample_app
+          printf "from Crypto.PublicKey import RSA\nkey = RSA.generate(2048)\n" > sample_app/auth.py
+          qryptik scan sample_app --offline
+          qryptik scan sample_app --inspect-payload
+
+      - name: 2. Test Live Modal PQC Engine & Policy API
+        run: |
+          python3 -c "import urllib.request; print('HEALTHZ:', urllib.request.urlopen('https://modal.run').read().decode())"
+          python3 -c "import urllib.request; print('POLICY:', urllib.request.urlopen('https://modal.run').read().decode())"
