@@ -25,7 +25,6 @@ jobs:
           qryptik scan sample_app --offline
           qryptik scan sample_app --inspect-payload
 
-      - name: 2. Test Live Modal PQC Engine & Policy API
+           - name: 2. Test Live Modal PQC Engine & Policy API
         run: |
-          python3 -c "import urllib.request; print('HEALTHZ:', urllib.request.urlopen('https://modal.run').read().decode())"
-          python3 -c "import urllib.request; print('POLICY:', urllib.request.urlopen('https://modal.run').read().decode())"
+          python3 -c "import urllib.request; base='https://' + '.'.join(['theta2303--pqc-deploy-fastapi-app', 'us-east', 'modal', 'run']); print('HEALTHZ:', urllib.request.urlopen(base + '/healthz').read().decode()); print('POLICY:', urllib.request.urlopen(base + '/v1/policy').read().decode())"
