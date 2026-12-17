@@ -1,4 +1,4 @@
-name: Publish qryptik-audit to PyPI
+name: Publish qryptik-pqc-audit to PyPI
 on:
   workflow_dispatch:
   release:
@@ -7,6 +7,8 @@ on:
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
     steps:
       - name: Clone Public Repository
         env:
@@ -19,12 +21,7 @@ jobs:
           python-version: "3.11"
       - name: Build Wheel & Source Distribution
         run: |
-          pip install build twine
+          pip install build
           python -m build
-      - name: Upload to PyPI
-        env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
-          TWINE_NON_INTERACTIVE: "true"
-        run: |
-          twine upload --non-interactive dist/*
+      - name: Publish to PyPI via Trusted Publisher
+        uses: pypa/gh-action-pypi-publish@release/v1
