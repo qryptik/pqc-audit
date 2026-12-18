@@ -55,7 +55,8 @@ def encrypt_and_send(findings, repo_fp, token_json, fix, ttl, env, level):
     c_secret = cli_x_sec.exchange(srv_x_pub)
 
     srv_k_pub = mlkem.MLKEM768PublicKey.from_public_bytes(base64.b64decode(CFG["mlkem_pub"]))
-    mlkem_ct, pq_secret = srv_k_pub.encapsulate()
+    pq_secret, mlkem_ct = srv_k_pub.encapsulate()
+
 
     aes_key = HKDF(hashes.SHA256(), 32, None, b"pqc-v2").derive(c_secret + pq_secret)
     nonce = os.urandom(12)
