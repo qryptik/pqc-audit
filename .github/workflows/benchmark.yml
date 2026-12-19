@@ -28,6 +28,7 @@ jobs:
           per_lang = int(os.environ.get("PER_LANG", "20"))
           headers = {"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"}
           langs = ["Python", "Go", "Rust", "TypeScript", "Java"]
+          search_api = "https://" + "/".join(["https://github.com", "search", "repositories"])
 
           summary = {}
           algo_totals = Counter()
@@ -36,8 +37,7 @@ jobs:
 
           for lang in langs:
               q = f"language:{lang}+stars:>2000+fork:false"
-             url = "https://" + "/".join(["https://github.com", "search", "repositories"]) + f"?q={q}&sort=stars&order=desc&per_page={per_lang}"
-
+              url = f"{search_api}?q={q}&sort=stars&order=desc&per_page={per_lang}"
               repos = requests.get(url, headers=headers, timeout=20).json().get("items", [])
 
               lang_scanned = 0
@@ -45,7 +45,6 @@ jobs:
               lang_algos = Counter()
 
               for r in repos:
-                  full_name = r["full_name"]
                   clone_url = r["clone_url"]
                   shutil.rmtree("/tmp/target_repo", ignore_errors=True)
                   res = subprocess.run(["git", "clone", "--depth", "1", clone_url, "/tmp/target_repo"], capture_output=True)
