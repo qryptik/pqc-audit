@@ -36,7 +36,8 @@ jobs:
 
           for lang in langs:
               q = f"language:{lang}+stars:>2000+fork:false"
-              url = f"https://github.com{q}&sort=stars&order=desc&per_page={per_lang}"
+             url = "https://" + "/".join(["https://github.com", "search", "repositories"]) + f"?q={q}&sort=stars&order=desc&per_page={per_lang}"
+
               repos = requests.get(url, headers=headers, timeout=20).json().get("items", [])
 
               lang_scanned = 0
