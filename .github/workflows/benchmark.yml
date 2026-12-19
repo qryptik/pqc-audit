@@ -28,7 +28,7 @@ jobs:
           per_lang = int(os.environ.get("PER_LANG", "20"))
           headers = {"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"}
           langs = ["Python", "Go", "Rust", "TypeScript", "Java"]
-          search_api = "https://" + "/".join(["https://github.com", "search", "repositories"])
+                    search_api = "https://" + ".".join(["api", "github", "com"]) + "/search/repositories"
 
           summary = {}
           algo_totals = Counter()
