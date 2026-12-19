@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       repos_per_lang:
-        description: "Top public repos to scan per language (20 = 100 total)"
+        description: "Top public repos to scan per language (10 = 50 total)"
         required: false
-        default: "20"
+        default: "10"
 
 jobs:
   run-benchmark:
@@ -20,42 +20,43 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PER_LANG: ${{ github.event.inputs.repos_per_lang }}
         run: |
-          pip install qryptik-pqc-audit requests
+          pip install qryptik-pqc-audit
           python3 - << 'EOF'
-          import os, json, shutil, subprocess, requests
+          import os, json, shutil, subprocess
           from collections import Counter
 
-          per_lang = int(os.environ.get("PER_LANG", "20"))
-          headers = {"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"}
+          per_lang = int(os.environ.get("PER_LANG", "10"))
           langs = ["Python", "Go", "Rust", "TypeScript", "Java"]
-                    search_api = "https://" + ".".join(["api", "github", "com"]) + "/search/repositories"
 
           summary = {}
-          algo_totals = Counter()
           total_scanned = 0
           total_vulnerable = 0
 
           for lang in langs:
-              q = f"language:{lang}+stars:>2000+fork:false"
-              url = f"{search_api}?q={q}&sort=stars&order=desc&per_page={per_lang}"
-              repos = requests.get(url, headers=headers, timeout=20).json().get("items", [])
+              query = f"search/repositories?q=language:{lang}+stars:>2000+fork:false&sort=stars&order=desc&per_page={per_lang}"
+              api_res = subprocess.run(["gh", "api", query], capture_output=True, text=True)
+              if api_res.returncode != 0:
+                  print(f"[WARN] Search failed for {lang}: {api_res.stderr}")
+                  summary[lang] = {"scanned": 0, "vulnerable": 0, "pct": 0.0, "algos": {}}
+                  continue
 
+              repos = json.loads(api_res.stdout).get("items", [])
               lang_scanned = 0
               lang_vuln = 0
               lang_algos = Counter()
 
               for r in repos:
-                  clone_url = r["clone_url"]
+                  full_name = r["full_name"]
                   shutil.rmtree("/tmp/target_repo", ignore_errors=True)
-                  res = subprocess.run(["git", "clone", "--depth", "1", clone_url, "/tmp/target_repo"], capture_output=True)
-                  if res.returncode != 0:
+                  cl = subprocess.run(["gh", "repo", "clone", full_name, "/tmp/target_repo", "--", "--depth=1"], capture_output=True)
+                  if cl.returncode != 0:
                       continue
 
-                  scan = subprocess.run(["qryptik", "scan", "/tmp/target_repo", "--inspect-payload"], capture_output=True, text=True)
-                  if scan.returncode != 0:
+                  sc = subprocess.run(["timeout", "20", "qryptik", "scan", "/tmp/target_repo", "--inspect-payload"], capture_output=True, text=True)
+                  if sc.returncode != 0 or not sc.stdout.strip().startswith("{"):
                       continue
 
-                  data = json.loads(scan.stdout)
+                  data = json.loads(sc.stdout)
                   findings = data.get("findings", [])
                   lang_scanned += 1
                   total_scanned += 1
@@ -64,10 +65,10 @@ jobs:
                       total_vulnerable += 1
                       for f in findings:
                           lang_algos[f["algo"]] += 1
-                          algo_totals[f["algo"]] += 1
 
               pct = round((lang_vuln / lang_scanned) * 100, 1) if lang_scanned else 0.0
               summary[lang] = {"scanned": lang_scanned, "vulnerable": lang_vuln, "pct": pct, "algos": dict(lang_algos)}
+              print(f"[{lang}] Scanned={lang_scanned} | Vulnerable={lang_vuln} ({pct}%)")
 
           overall_pct = round((total_vulnerable / total_scanned) * 100, 1) if total_scanned else 0.0
           lines = [
@@ -92,7 +93,7 @@ jobs:
           ])
 
           report_md = "\n".join(lines)
-          print(report_md)
+          print("\n" + report_md)
           with open("2027_PQC_READINESS_REPORT.md", "w", encoding="utf-8") as f:
               f.write(report_md)
           EOF
