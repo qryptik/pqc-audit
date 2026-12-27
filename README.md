@@ -1,3 +1,6 @@
+> 📊 **2027 Research Report:** [State of Open-Source Post-Quantum Readiness (200-Repo Empirical Benchmark)](./2027_PQC_READINESS_REPORT.md)
+
+
 # Qryptik Audit (`qryptik-audit`)
 
 **Zero-Trust Polyglot Post-Quantum Cryptography (PQC) Scanner & Crypto-Agility CLI.**
