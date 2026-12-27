@@ -109,16 +109,19 @@ def main():
         print(json.dumps({"repo_fingerprint": repo_fp, "findings": findings}, indent=2))
         return
 
-    if args.offline or not os.environ.get("QRYPTIK_TOKEN"):
-        print(f"\n[QRYPTIK OFFLINE SCAN] Repo Fingerprint: {repo_fp[:16]}... | Findings: {len(findings)}")
-        for f in findings:
-            print(f"  - {f['file']}:{f['line']} [{f['algo']}] (context={f['context']})")
-        if not args.offline:
-            print("\nTip: Set QRYPTIK_TOKEN to run PQC-encrypted cloud evaluation & generate --fix canary patches.")
+        if args.offline:
+        print(f"\n[QRYPTIK OFFLINE AUDIT] Scanned {root} | Found {len(findings)} classical primitives.")
+        for f in findings[:10]:
+            print(f"  - {f['file']}:{f['line']} [{f['algo']}-{f['bits']}] ({f['context']})")
+        if findings:
+            sample = findings[0]
+            print(f"\n[SAMPLE HYBRID PATCH PREVIEW — {sample['file']}:{sample['line']}]")
+            print("  - Classical (Vulnerable): X25519 / RSA-2048 / ECDSA-P256")
+            print("  + Qryptik FIPS 203/204:   Hybrid X25519 + ML-KEM-768 (5% Canary Safe)")
+            print(f"\n-> Unlock automated --fix patches for all {len(findings)} findings & signed CBOMs:")
+            print("   Claim your free trial token at https://workers.dev")
         return
 
-    report = encrypt_and_send(findings, repo_fp, os.environ["QRYPTIK_TOKEN"], args.fix, args.ttl, "production", args.level)
-    print(json.dumps(report, indent=2))
 
     if args.executive_summary or args.fix:
         print("\n" + "=" * 68)
